@@ -40,8 +40,14 @@ export function createApp() {
   app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found' }));
   const clientDist = path.resolve(__dirname, '../../client/dist');
   if (fs.existsSync(path.join(clientDist, 'index.html'))) {
-    app.use(express.static(clientDist, { maxAge: config.isProd ? '1d' : 0 }));
-    app.get('*', (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+    app.use(express.static(clientDist, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
+        else if (filePath.includes(`${path.sep}assets${path.sep}`)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        else res.setHeader('Cache-Control', 'public, max-age=3600');
+      },
+    }));
+    app.get('*', (_req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(clientDist, 'index.html')); });
   } else {
     app.get('/', (_req, res) => res.json({ ok: true, service: 'wolf-finance-api', note: 'Client build not present; API at /api, health at /health' }));
   }
