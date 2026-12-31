@@ -1,0 +1,22 @@
+{
+  "description": "Wolf Finance \u2014 personal financial assistant (React + Express + MongoDB)",
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "wolf-finance",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix client run build && npm --prefix server run build",
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "reminders": "npm --prefix server run job:reminders",
+    "seed": "npm --prefix server run seed:demo",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix client run typecheck"
+  },
+  "version": "1.0.0"
+}
