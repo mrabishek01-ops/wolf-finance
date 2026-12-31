@@ -9,7 +9,7 @@
   "name": "wolf-finance",
   "private": true,
   "scripts": {
-    "build": "npm --prefix client run build && npm --prefix server run build",
+    "build": "npm --prefix client install --include=dev && npm --prefix client run build && npm --prefix server install --include=dev && npm --prefix server run build",
     "dev": "concurrently -n server,client -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "install:all": "npm --prefix server install && npm --prefix client install",
     "reminders": "npm --prefix server run job:reminders",

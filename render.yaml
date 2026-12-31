@@ -3,7 +3,7 @@ services:
     name: wolf-finance
     runtime: node
     plan: free
-    buildCommand: npm --prefix client install && npm --prefix client run build && npm --prefix server install && npm --prefix server run build
+    buildCommand: npm --prefix client install --include=dev && npm --prefix client run build && npm --prefix server install --include=dev && npm --prefix server run build
     startCommand: npm --prefix server start
     healthCheckPath: /health
     envVars:
@@ -49,7 +49,7 @@ services:
     name: wolf-finance-reminders
     runtime: node
     schedule: "*/15 * * * *"
-    buildCommand: npm --prefix server install && npm --prefix server run build
+    buildCommand: npm --prefix server install --include=dev && npm --prefix server run build
     startCommand: npm --prefix server run job:reminders
     envVars:
       - key: NODE_ENV
