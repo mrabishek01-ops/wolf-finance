@@ -505,7 +505,7 @@ export function Assistant({ privacy }: any) {
           <Button disabled={busy}><Send size={16} /></Button></form>
         <div className="space-y-3 mt-4">{chat.map((c, i) => (
           <div key={i} className="fade-up"><div className="text-sm font-bold">{c.q}</div>
-            <div className="muted text-sm mt-1 whitespace-pre-wrap">{c.a}</div>
+            <div className="text-sm mt-1 whitespace-pre-wrap">{c.a}</div>
             {c.calc && <div className="text-xs muted mt-1 bg-white/5 rounded-lg p-2 whitespace-pre-wrap">{typeof c.calc === 'string' ? c.calc : JSON.stringify(c.calc, null, 2)}</div>}</div>))}
           {chat.length === 0 && <p className="muted text-sm">Answers include the calculation behind them. Projections are estimates, never guaranteed returns.</p>}
         </div></Card>

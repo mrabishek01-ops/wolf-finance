@@ -307,16 +307,19 @@ const PRESETS = ['Today','Yesterday','This week','This month','Last month','Last
 function presetRange(p: string, custom: { from: string; to: string }) {
   const now = new Date(); const iso = (d: Date) => d.toISOString();
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  // Stable end-of-today: using iso(now) here changed the query key on every
+  // render, so the dashboard refetched forever and stayed on skeletons.
+  const endToday = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
   switch (p) {
-    case 'Today': return { from: iso(start(now)), to: iso(now) };
+    case 'Today': return { from: iso(start(now)), to: endToday };
     case 'Yesterday': { const y = new Date(now); y.setDate(y.getDate() - 1); return { from: iso(start(y)), to: iso(start(now)) }; }
-    case 'This week': { const d = start(now); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return { from: iso(d), to: iso(now) }; }
-    case 'This month': return { from: iso(new Date(now.getFullYear(), now.getMonth(), 1)), to: iso(now) };
+    case 'This week': { const d = start(now); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return { from: iso(d), to: endToday }; }
+    case 'This month': return { from: iso(new Date(now.getFullYear(), now.getMonth(), 1)), to: endToday };
     case 'Last month': return { from: iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)), to: iso(new Date(now.getFullYear(), now.getMonth(), 1)) };
-    case 'Last 3 months': return { from: iso(new Date(now.getFullYear(), now.getMonth() - 2, 1)), to: iso(now) };
-    case 'Last 6 months': return { from: iso(new Date(now.getFullYear(), now.getMonth() - 5, 1)), to: iso(now) };
-    case 'This year': return { from: iso(new Date(now.getFullYear(), 0, 1)), to: iso(now) };
-    case 'Financial year': { const y = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1; return { from: iso(new Date(y, 3, 1)), to: iso(now) }; }
+    case 'Last 3 months': return { from: iso(new Date(now.getFullYear(), now.getMonth() - 2, 1)), to: endToday };
+    case 'Last 6 months': return { from: iso(new Date(now.getFullYear(), now.getMonth() - 5, 1)), to: endToday };
+    case 'This year': return { from: iso(new Date(now.getFullYear(), 0, 1)), to: endToday };
+    case 'Financial year': { const y = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1; return { from: iso(new Date(y, 3, 1)), to: endToday }; }
     case 'Custom': return { from: custom.from ? new Date(custom.from).toISOString() : '', to: custom.to ? new Date(custom.to).toISOString() : '' };
     default: return { from: '', to: '' };
   }
