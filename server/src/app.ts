@@ -14,19 +14,23 @@ export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(helmet({ contentSecurityPolicy: false }));
-  app.use(cors({
+  // Same-origin requests (the deployed site calling itself) are always allowed,
+  // even if APP_URL/CORS_ORIGINS still point at an old hostname. Without this,
+  // module scripts send an Origin header and get a 500, leaving a loading screen.
+  const isAllowedOrigin = (req: any, origin?: string) => {
+    if (!origin) return true;
+    if (config.corsOrigins.includes(origin)) return true;
+    if (!config.isProd && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+    try { return new URL(origin).host === req.headers.host; } catch { return false; }
+  };
+  app.use((req, res, next) => cors({
     credentials: true,
-    origin: (origin, cb) => {
-      if (!origin || config.corsOrigins.includes(origin) || (!config.isProd && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) return cb(null, true);
-      cb(new Error('Origin not allowed'));
-    },
-  }));
+    origin: (origin, cb) => cb(null, isAllowedOrigin(req, origin)),
+  })(req, res, next));
   // CSRF mitigation: mutating requests with a foreign Origin are rejected.
   app.use((req, res, next) => {
     const origin = req.headers.origin;
-    if (origin && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)
-      && !config.corsOrigins.includes(origin)
-      && !(!config.isProd && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
+    if (origin && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !isAllowedOrigin(req, origin)) {
       return res.status(403).json({ error: 'Foreign origin rejected' });
     }
     next();
