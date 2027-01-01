@@ -565,7 +565,7 @@ export function Reports({ privacy }: any) {
           <div key={k} className="bg-white/5 rounded-xl p-3"><div className="muted text-xs font-bold capitalize">{k.replace(/([A-Z])/g, ' $1')}</div>
             <div className="font-black">{typeof v === 'number' && /minor|amount|total|balance/i.test(k) ? fmt(v, privacy) : String(v)}</div></div>))}</div>}
         {rows.length === 0 ? <p className="muted text-sm">No rows in this period. Summary data above (if any) is from your stored records.</p> : (
-          <table><thead><tr>{Object.keys(rows[0]).filter(k => !['_id','userId','__v'].includes(k)).slice(0, 7).map(k => <th key={k}>{k}</th>)}</tr></thead>
+          <table><thead><tr>{Object.keys(rows[0]).filter(k => !['_id','userId','__v'].includes(k)).slice(0, 7).map(k => <th key={k}>{k.replace(/Minor$/i, '').replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')}</th>)}</tr></thead>
             <tbody>{rows.slice(0, 200).map((r, i) => <tr key={i}>{Object.keys(rows[0]).filter(k => !['_id','userId','__v'].includes(k)).slice(0, 7).map(k => (
               <td key={k}>{/minor$/i.test(k) ? fmt(r[k], privacy) : /date|at$/i.test(k) ? fmtDate(r[k]) : String(r[k] ?? '—')}</td>))}</tr>)}</tbody></table>)}
       </Card>)}

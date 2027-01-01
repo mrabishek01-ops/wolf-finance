@@ -44,6 +44,10 @@ export default function App() {
   useEffect(() => { if (user?.settings?.theme) setTheme(user.settings.theme); if (user?.settings?.privacyMode != null) setPrivacy(!!user.settings.privacyMode); }, [user?.id]);
   const navigate = (p: string) => { setPage(p); location.hash = `/${p}`; setMobileNav(false); window.scrollTo({ top: 0 }); };
   useEffect(() => {
+    const onHash = () => { const h = location.hash.replace('#/', ''); if (ALL_PAGES.includes(h)) setPage(h); };
+    window.addEventListener('hashchange', onHash); return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('global-search')?.focus(); }
       if (e.key === 'n' && !/input|textarea|select/i.test((e.target as any)?.tagName || '')) setQuickOpen(true);
