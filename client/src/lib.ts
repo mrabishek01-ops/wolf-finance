@@ -3,11 +3,27 @@ import { useQuery } from '@tanstack/react-query';
 export type AnyRec = Record<string, any>;
 
 export async function api<T = any>(path: string, opts: RequestInit = {}): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
-    ...opts,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, {
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+      ...opts,
+    });
+  } catch {
+    // Network-level failure (Safari shows this as "Load failed"), often the
+    // free-tier server waking up or restarting during a deploy. Retry once.
+    await new Promise(r => setTimeout(r, 2000));
+    try {
+      res = await fetch(`/api${path}`, {
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts,
+      });
+    } catch {
+      throw new Error('Network error — the server may be waking up. Please try again in a few seconds.');
+    }
+  }
   const text = await res.text();
   let data: any = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = { message: text }; }
