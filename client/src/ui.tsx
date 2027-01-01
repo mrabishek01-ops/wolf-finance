@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, forwardRef, useCallback, useContext, useState } from 'react';
 import { X, CheckCircle2, AlertCircle, Inbox } from 'lucide-react';
 
 /* ---------- shadcn-style primitives (local) ---------- */
@@ -6,7 +6,9 @@ export const Button = ({ variant = 'primary', size, className = '', ...p }: any)
   <button className={`btn btn-${variant} ${size === 'sm' ? 'btn-sm' : ''} ${className}`} {...p} />
 );
 export const Card = ({ className = '', children }: any) => <div className={`card ${className}`}>{children}</div>;
-export const Input = (p: any) => <input className="input" {...p} />;
+// forwardRef is required: react-hook-form reads field values through the ref.
+// Without it, filled fields submit as undefined ("Required" on a filled email).
+export const Input = forwardRef<HTMLInputElement, any>((p, ref) => <input ref={ref} className="input" {...p} />);
 export const Badge = ({ children, color }: any) => (
   <span className="badge" style={color ? { background: color + '26', color } : undefined}>{children}</span>
 );
