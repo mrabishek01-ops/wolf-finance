@@ -3,5 +3,5 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: { port: 5173, proxy: { '/api': 'http://localhost:5000' } },
-  build: { outDir: 'dist', sourcemap: false, rollupOptions: { output: { manualChunks: { recharts: ['recharts'] } } } }
+  build: { outDir: 'dist', sourcemap: false, target: 'es2018', modulePreload: { polyfill: true } }
 });
